@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Golf Shot Analyzer</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Golf Shot Analyzer</h1>
+    <p class="sub">Drop Garmin R10 CSV exports to get per-club stats, dispersion, and aim recommendations.</p>
+  </header>
+
+  <main>
+    <section id="upload">
+      <div id="dropzone" tabindex="0" aria-label="Upload CSV files">
+        <p><strong>Drop CSV files here</strong> or click to choose</p>
+        <p class="hint">Multiple files are merged. Nothing is uploaded — everything runs in your browser.</p>
+        <input id="file-input" type="file" accept=".csv,text/csv" multiple hidden />
+      </div>
+      <div id="file-list" class="file-list"></div>
+      <div id="parse-warnings" class="warnings"></div>
+    </section>
+
+    <section id="controls" class="hidden">
+      <div class="control-row">
+        <div>
+          <strong>Shots loaded:</strong> <span id="shot-count">0</span>
+          <span class="muted" id="mishit-count"></span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="include-mishits" />
+          Include mishits (no outlier filter)
+        </label>
+      </div>
+      <div id="club-filter" class="club-filter"></div>
+    </section>
+
+    <section id="summary" class="hidden">
+      <h2>Per-club summary</h2>
+      <div class="table-wrap">
+        <table id="summary-table">
+          <thead>
+            <tr>
+              <th>Club</th>
+              <th>n</th>
+              <th>Carry mean</th>
+              <th>Trust range (p10–p90)</th>
+              <th>Carry SD</th>
+              <th>Total mean</th>
+              <th>Rollout</th>
+              <th>Lateral bias</th>
+              <th>Lateral SD</th>
+              <th>Aim offset</th>
+              <th>Shape</th>
+              <th>Smash</th>
+              <th>Mishits</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="dispersion" class="hidden">
+      <h2>Dispersion</h2>
+      <p class="muted">Each dot is a shot. X axis is offline (left negative, right positive). Y axis is carry. Ellipses enclose ~90% of shots.</p>
+      <div class="chart-wrap"><canvas id="dispersion-chart"></canvas></div>
+    </section>
+
+    <section id="gaps" class="hidden">
+      <h2>Yardage gaps</h2>
+      <p class="muted">Bars span p10–p90 carry. The dot is the mean. Gaps &gt; 15 yds between adjacent clubs are flagged.</p>
+      <div class="chart-wrap"><canvas id="gap-chart"></canvas></div>
+      <ul id="gap-warnings" class="gap-warnings"></ul>
+    </section>
+
+    <section id="caddie" class="hidden">
+      <h2>Caddie</h2>
+      <div class="caddie-form">
+        <label>
+          Target carry (yds)
+          <input id="caddie-input" type="number" min="0" step="1" placeholder="e.g. 145" />
+        </label>
+        <button id="caddie-go" type="button">Recommend</button>
+      </div>
+      <div id="caddie-result" class="caddie-result"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="muted">v1 — Garmin R10 only, yards/mph, no persistence. Aim recommendations hidden when n &lt; 5.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/outliers.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/caddie.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
